@@ -1,0 +1,15 @@
+'use strict';
+const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks');
+function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}
+menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus();}});
+document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
+window.addEventListener('resize',()=>{if(window.innerWidth>1000)closeMenu();});
+document.querySelector('#year').textContent=new Date().getFullYear();
+const posts={baslangic:{title:'Pozzy’nin başlangıcı',body:['Pozzy; oyun ve sohbet, teknoloji ve iş fikirleri, motosiklet ve günlük hayatı aynı çatı altında toplamak için oluşturulan bir kişisel marka. Bu alanların ortak noktası merak etmek, üretmek ve deneyim paylaşmak.','Başlangıç hedefi her şeyi kusursuz yapmak değil; yüz göstermeden, kendi sesiyle özgün içerikler üretmek. Kısa ve uzun videolarla farklı formatları denemek, hangi içeriklerin izleyicilere ulaştığını öğrenmek ve zamanla gelişmek.']},proje:{title:'Bir fikir nasıl projeye dönüşür?',body:['Önce çözmek istediğin problemi yaz. Bu problemi yaşayan kişilerin neye ihtiyacı olduğunu anlamadan çok büyük bir sistem kurmak gereksiz olabilir.','İlk sürümde tek bir ihtiyacı çöz. Tasarla, geliştir, test et; geri bildirimlere göre sonraki sürümünü oluştur. Pozzy Web de bu yaklaşımın bir başlangıç örneği.']},ritim:{title:'Takvim değil, ritim',body:['İçerik üretimi hayatın tamamı olmak zorunda değil. Çekim için uygun zamanları değerlendirmek ve hazır içerik stoğu oluşturmak daha sürdürülebilir olabilir.','Haftalık hedef bir rehberdir, zorunluluk değil. Güvenlik, dinlenme, okul ve günlük sorumluluklar her zaman önceliklidir.']}};
+
+const dialog=document.querySelector('#post-dialog'),content=document.querySelector('#post-content');let opener=null;
+function closePost(){if(typeof dialog.close==='function'&&dialog.open)dialog.close();else{dialog.removeAttribute('open');opener?.focus();}}
+document.querySelectorAll('[data-post]').forEach(btn=>btn.addEventListener('click',()=>{const post=posts[btn.dataset.post];if(!post)return;opener=btn;content.replaceChildren();const h=document.createElement('h2');h.id='post-title';h.textContent=post.title;content.append(h);for(const line of post.body){const p=document.createElement('p');p.textContent=line;content.append(p);}if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');document.querySelector('#close-post').focus();}));
+document.querySelector('#close-post').addEventListener('click',closePost);dialog.addEventListener('close',()=>opener?.focus());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePost();}});
